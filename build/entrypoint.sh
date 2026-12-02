@@ -85,11 +85,8 @@ if [[ $1 == init ]]; then
         setup_gpg_passphrase
     fi
 
-    # Kill the other instance as only one can be running at a time.
-    # This allows users to run entrypoint init inside a running container
-    # which is useful in a k8s environment.
-    # || true to make sure this would not fail in case there is no running instance.
-    pkill -f proton-bridge || true
+    # No pkill of a running bridge here: it is PID 1 of its container (see the exec below),
+    # so killing it ends that container. Stop it, then run init (#137).
 
     # Login. exec so the CLI becomes PID 1 and receives signals directly.
     exec /protonmail/proton-bridge --cli "$@"
