@@ -223,6 +223,16 @@ As a community reference, [@sdwilsh](https://github.com/sdwilsh) maintains a [ku
 
 For historical context, see upstream issue [#23](https://github.com/shenxn/protonmail-bridge-docker/issues/23) (Helm) and upstream issue [#6](https://github.com/shenxn/protonmail-bridge-docker/issues/6) (non-Helm guide).
 
+### Running `init` on Kubernetes
+
+The bridge is the container's main process, so killing it inside a running pod ends the container and Kubernetes restarts the pod. Only one bridge can use the volume at a time. To run `init` (first login, `cert import`, `telemetry disable`, and so on):
+
+1. Scale the deployment to zero: `kubectl scale deployment/<name> --replicas=0`.
+2. Start a one-off pod from the same spec with `args: ["init"]`, `stdin: true` and `tty: true`, mounting the same volume (and the certificate volume, if any), then `kubectl attach -it <pod>`.
+3. Run your commands, `exit`, delete the pod, and scale the deployment back to 1.
+
+Replacing a certificate you already imported with `cert import` needs no `init`. Bridge re-reads the files at the stored paths on start, so update the Secret and restart the pod. A Secret mounted with `subPath` does not receive updates, so mount it as a directory.
+
 ## Bridge CLI Guide
 
 The `init` step drops you into the bridge CLI, which can also be used to switch between combined and split address mode, configure a proxy, and more. See the [official CLI guide](https://proton.me/support/bridge-cli-guide) for details.
