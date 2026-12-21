@@ -2,7 +2,7 @@
 # The build stage runs on $BUILDPLATFORM so non-native targets (linux/riscv64) cross-compile
 # natively instead of running Go and gcc under QEMU emulation.
 # The digests here are the only ones that ship, so Renovate keeps every published image current.
-FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS build
+FROM --platform=$BUILDPLATFORM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
 
 ARG BUILDARCH
 ARG TARGETOS
@@ -48,7 +48,7 @@ RUN set -eux; \
         make build-nogui vault-editor; \
     fi
 
-FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 LABEL maintainer="Dan Williams <dancwilliams@github>"
 # Lets image-update tooling read the bridge version (and its major) without pulling.
 ARG version
